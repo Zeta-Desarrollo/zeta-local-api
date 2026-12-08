@@ -2,6 +2,7 @@ import { config } from "dotenv";
 config()
 import xmlrpc from "xmlrpc";
 
+const TRICK_ODOO_PRODUCT_IDS= [594830]
 class ODOO_RPC {
     database
     username
@@ -383,12 +384,16 @@ export async function PRODUCTS_BY_FACTURA(DocEntry, includeNoActive=false, inclu
 
     const lines = await odoo.execute("purchase.order.line", "search_read",[[
         ["order_id", "=", DocEntry]
-    ]], {})
+    ]], {fields:["product_id"]})
 
-    const ItemCodes = lines.map((i)=>i.product_id[0])
+    const productIds = lines.map((i)=>i.product_id[0]).filter((v)=>TRICK_ODOO_PRODUCT_IDS.indexOf(v)<0)
+
+    
+    
+
     //using product_variant_ids feels somewhat janky.
     //Perhaps making an or with the base id just to be safe?
-    const productData = await odoo.execute("product.template", "search_read", [[["default_code","!=", false],["product_variant_ids", "in", ItemCodes]]], {
+    let productData = await odoo.execute("product.template", "search_read", [[["default_code","!=", false],["product_variant_ids", "in", productIds]]], {
         fields: [
             "default_code",
             "l10n_ve_referencia_proveedor",
@@ -399,10 +404,16 @@ export async function PRODUCTS_BY_FACTURA(DocEntry, includeNoActive=false, inclu
             "categ_id", //[0]
             "taxes_id", // Array vacio -> IVA_EXE / Id-> account.tax
             "sale_ok",
-            "qty_available"
+            "qty_available",
+            "product_variant_ids"
         ],
         'context': {'lang': 'es_VE'}
     })
+
+    productData = productData.sort((a,b)=>{
+        return productIds.indexOf(a.product_variant_ids[0])-productIds.indexOf(b.product_variant_ids[0])
+    })
+
     const products = []
     for (const i of productData) {
         const hasBrand = i["product_brand_id"]!=false
@@ -421,6 +432,7 @@ export async function PRODUCTS_BY_FACTURA(DocEntry, includeNoActive=false, inclu
             onHand: i["qty_available"]
         })
     }
+
     const final = order=="asc"? products: products.reverse()
     return final
 }

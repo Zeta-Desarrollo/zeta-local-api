@@ -1017,6 +1017,7 @@ const controller = {
             if (products.length===0) throw "invalid-code"
             
         }catch(err){
+            console.log("E",err)
             error = err
         }
         return {
