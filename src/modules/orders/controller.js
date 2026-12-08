@@ -4,7 +4,7 @@ const controller = {
     isOrderValid:async (body, params)=>{
         let isOrderValid = true
         const data = {}
-        const products = await PRODUCTS_BY_CODES(body.products.map(i=>i.ItemCode), "TODOS", false, false, false, 3)
+        const products = await PRODUCTS_BY_CODES(body.products.map(i=>i.ItemCode), false, false, false, false)
         for (const p of products.recordset){
             data[p.ItemCode] = p
         }

@@ -23,7 +23,7 @@ const controller = {
       updated: 0,
       generated: 0
     }
-    const result = await PRODUCTS_BY_CODES(products, 'TODOS', true, true, true, 3)
+    const result = await PRODUCTS_BY_CODES(products, true, true, true, true)
 
     const productData = {}
     for (const product of result) {
@@ -49,7 +49,7 @@ const controller = {
       updated:  + new Date(),
       generated: 0
     }
-    const result = await PRODUCTS_BY_CODES(products, 'TODOS', true, true, true, 3)
+    const result = await PRODUCTS_BY_CODES(products,  true, true, true, true)
 
     const productData = {}
     for (const product of result) {

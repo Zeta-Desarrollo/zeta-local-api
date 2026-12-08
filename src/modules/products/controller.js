@@ -54,7 +54,7 @@ async function JSPDF (body, params){
         const productData = {
 
         }
-        const result = await PRODUCTS_BY_CODES(body.products, body.props.location, true, true, true, body.props.priceList.value)
+        const result = await PRODUCTS_BY_CODES(body.products, true, true, true, true)
         if (result.length===0) throw "invalid-codes"
         if (body.products.length==1){
             product=result[0]
@@ -266,7 +266,7 @@ async function noPriceLabel (body, params){
         const productData = {
 
         }
-        const result = await PRODUCTS_BY_CODES(body.products, body.props.location, true, true, true, body.props.priceList.value)
+        const result = await PRODUCTS_BY_CODES(body.products, true, true, true, true)
         if (result.length===0) throw "invalid-codes"
         if (body.products.length==1){
             product=result[0]
@@ -405,7 +405,7 @@ async function storageLabel (body, params){
         const productData = {
 
         }
-        const result = await PRODUCTS_BY_CODES(body.products, body.props.location, true, true, true, body.props.priceList.value)
+        const result = await PRODUCTS_BY_CODES(body.products, true, true, true)
         if (result.length===0) throw "invalid-codes"
         if (body.products.length==1){
             product=result[0]
@@ -531,18 +531,15 @@ const controller = {
         let prices = {}
 
         try{
-                const results = await sql.query(PRODUCT_MULTI_PRICE(params.code))
-                for (const p of results.recordset){
-                    prices[p.PriceList] = p.Price
-                }
-                product = results.recordset[0]
-                delete product.Price
-                delete product.PriceList
+                const result = await PRODUCT_BY_CODE(params.code, false, false, false, false)
+                product = result[0]
+                prices[5] = product.Price
+                prices[3] = product.Price * 0.9
+                prices[4] = product.Price * 0.75
 
         }catch(e){
             error = e
         }
-
         return {
             error,
             product,
@@ -599,7 +596,7 @@ const controller = {
         let product = {}
         try{
             if (!params.code) throw  "code-required"
-            const result = await PRODUCT_BY_CODE(params.code, 'TODOS', true, true, true, body.priceList?body.priceList:3)
+            const result = await PRODUCT_BY_CODE(params.code, true, true, true, true)
             if (result.length===0) throw "invalid-code"
             
             product = result[0]
@@ -655,7 +652,7 @@ const controller = {
 
         try{
             if (!params.code) throw "code-required"
-            const result = await PRODUCT_BY_CODE(params.code,body.props.location, body.props.includeNoActive, body.props.includeNoPrice, body.props.includeNoStock, body.props.priceList.value)
+            const result = await PRODUCT_BY_CODE(params.code, body.props.includeNoActive, body.props.includeNoPrice, body.props.includeNoStock, body.props.includeNoSell)
             if (result.length===0) throw "invalid-code-"+params.code
             product = result[0]
 
@@ -752,7 +749,7 @@ const controller = {
 
         switch (body.type){
             case "codes":
-                const result = await PRODUCTS_BY_CODES(body.products,"TODOS", true, true, true, body.props.priceList.value, true)
+                const result = await PRODUCTS_BY_CODES(body.products, true, true, true, true)
                 uncheckedBulks.push({
                     code:"codes",
                     name:"codes",
@@ -823,7 +820,7 @@ const controller = {
                 await sqlPromise(sqliteDB, "run", `insert into impresion_lote values (${impresionPrevia.Impresion+1}, ${index}, '${bulk.code}', '${bulk.name}', 0)`)
                 let sqlResult
                 if(body.type == "codes"){
-                    sqlResult = await PRODUCTS_BY_CODES(body.products,body.props.location, body.props.includeNoActive, body.props.includeNoPrice, body.props.includeNoStock, body.props.priceList.value)
+                    sqlResult = await PRODUCTS_BY_CODES(body.products,body.props.includeNoActive, body.props.includeNoPrice, body.props.includeNoStock, body.props.includeNoSell)
                     sqlResult = sqlResult.sort((a,b)=>body.products.indexOf(a.ItemCode)-body.products.indexOf(b.ItemCode))
                     sqlResult = sqlResult.reverse()
                 }else{

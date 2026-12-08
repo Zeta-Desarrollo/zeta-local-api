@@ -56,7 +56,6 @@ class ODOO_RPC {
 }
 export const odoo = new ODOO_RPC(process.env.ODOO_API, process.env.ODOO_PORT)
 const versionData = await odoo.methodCall(odoo.Common, "version", [])
-console.log("veve", versionData)
 await odoo.authenticate(process.env.ODOO_DB, process.env.ODOO_USER, process.env.ODOO_PASSWORD)
 
 
@@ -69,7 +68,6 @@ async function TESTING() {
     // const lmaooooo = await odoo.execute("product.supplierinfo", "products_by_proveedor", [[]], {marca:false, partner_id:9})
     
     // console.log("lmao", lmaooooo) 
-    // console.log("lmao", lmaooooo.length) 
 
     const search = "9007066"
 
@@ -83,10 +81,8 @@ async function TESTING() {
 
 
     const productIds = await odoo.execute("product.template", "search_read", [[["default_code", "=", "1001002"],]], { offset: 0, limit: 6 })
-    console.log("product", productIds)
 
     const marccas = await odoo.execute("product.brand", "search_read", [[]], { limit:2 })
-    console.log("marca", marccas)
 
     const data = await odoo.execute("product.template", "read", [productIds], { fields: ["name", "active", "sale_ok", "list_price","l10n_ve_old_code", "default_code", "categ_id", "product_brand_id", "taxes_id"] })
     const stockids = await odoo.execute("stock.quant", "search", [
@@ -145,23 +141,26 @@ const DATA_MAP = {
 }
 
 //l10n_ve_is_agreement_product always true?
-export async function PRODUCT_BY_CODE(ItemCode, location, includeNoActive = false, includeNoPrice = false, includeNoStock = false, priceList = 5) {
+export async function PRODUCT_BY_CODE(ItemCode, includeNoActive = false, includeNoPrice = false, includeNoStock = false, includeNoSell = false) {
     /**
      * MISSING FILTERS:
      * LOCATION
      * PRICElIST
      * SORT
      */
-    const TemplateDomain = [[["default_code", "=", ItemCode]]]
+    const TemplateDomain = [[["default_code","!=", false],["default_code", "=", ItemCode]]]
     if (!includeNoPrice) {
         TemplateDomain[0].push(["list_price", ">", 0])
     }
     if (!includeNoActive) {
         TemplateDomain[0].push(["active", "=", true])
     }
-            if (!includeNoStock){
-            TemplateDomain[0].push(["qty_available", ">", 0])
-        }
+    if (!includeNoSell) {
+        TemplateDomain[0].push(["sale_ok", "=", true])
+    }
+    if (!includeNoStock){
+        TemplateDomain[0].push(["qty_available", ">", 0])
+    }
 
     const productData = await odoo.execute("product.template", "search_read", TemplateDomain, {
         fields: [
@@ -197,7 +196,7 @@ export async function PRODUCT_BY_CODE(ItemCode, location, includeNoActive = fals
     return final
 }
 
-export async function PRODUCTS_BY_CODES(ItemCodes, location, includeNoActive = false, includeNoPrice = false, includeNoStock = false, priceList = 5, sort = "desc", includeNoSell = false) {
+export async function PRODUCTS_BY_CODES(ItemCodes, includeNoActive = false, includeNoPrice = false, includeNoStock = false, includeNoSell = false) {
     /**
      * MISSING FILTERS:
      * LOCATION
@@ -440,9 +439,6 @@ export async function PROVIDER_AND_COUNT  (location,includeNoActive=false, inclu
 
         // const productIds = await odoo.execute("product.template", "read_group", TemplateDomain, { fields:["seller_ids"], groupby:["seller_ids"]})
         const productIds = await odoo.execute("product.supplierinfo", "read_group", TemplateDomain, { fields:[ "partner_id"], groupby:["partner_id"]})
-        console.log("Equisde quisde", productIds)
-        console.log("Equisde quisde", productIds.length)
-        console.log("Equisde quisde", productIds[0].__domain)
         return
         const final = []
  
